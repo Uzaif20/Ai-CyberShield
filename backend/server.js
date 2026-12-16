@@ -21,15 +21,40 @@ const io = new Server(server, {
   },
 });
 
-app.use(helmet());
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL,
-  }),
+const allowedOrigins = new Set(
+  [
+    process.env.CLIENT_URL,
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+  ].filter(Boolean),
 );
 
+const corsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+
+    console.error("CORS blocked origin:", origin);
+
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  },
+
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
+app.use(helmet());
 app.use(express.json());
+app.use(morgan("dev"));
+
+app.use("/api/network", require("./routes/networkRoutes"));
+app.use("/api/pcap", require("./routes/pcapRoutes"));
 
 
 app.get("/", (req, res) => {

@@ -1,122 +1,108 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { Routes, Route, useLocation } from "react-router";
 
-function App() {
-  const [count, setCount] = useState(0)
+import Sidebar from "./components/Sidebar";
+import Topbar from "./components/Topbar";
+
+import Dashboard from "./pages/Dashboard";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import NetworkMonitor from "./pages/NetworkMonitor";
+import PcapAnalyzer from "./pages/PcapAnalyzer";
+
+const pageTitles = {
+  "/": "Overview",
+  "/network": "Network Monitor",
+  "/pcap": "PCAP Analyzer",
+  "/threats": "Threat Detection",
+  "/analytics": "Analytics",
+  "/reports": "Security Reports",
+  "/settings": "Settings",
+};
+
+export default function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const location = useLocation();
+
+  const title = pageTitles[location.pathname] || "Page Not Found";
+
+  const closeSidebar = () => setSidebarOpen(false);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <Sidebar open={sidebarOpen} onClose={closeSidebar} />
 
-      <div className="ticks"></div>
+      <div className="min-h-screen lg:ml-64">
+        <Topbar title={title} onMenuClick={() => setSidebarOpen(true)} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            <Route path="/network" element={<NetworkMonitor />} />
+
+            <Route
+              path="/pcap"
+              element={<PcapAnalyzer />}
+            />
+
+            <Route
+              path="/threats"
+              element={
+                <PlaceholderPage
+                  title="Threat Detection Center"
+                  description="Review AI-based security findings and threat severity."
+                  nextPhase="Machine learning threat detection"
+                />
+              }
+            />
+
+            <Route
+              path="/analytics"
+              element={
+                <PlaceholderPage
+                  title="Security Analytics"
+                  description="Explore network trends, threat statistics and historical patterns."
+                  nextPhase="Security analytics integration"
+                />
+              }
+            />
+
+            <Route
+              path="/reports"
+              element={
+                <PlaceholderPage
+                  title="Security Reports"
+                  description="Generate historical traffic and cybersecurity reports."
+                  nextPhase="Security reporting module"
+                />
+              }
+            />
+
+            <Route
+              path="/settings"
+              element={
+                <PlaceholderPage
+                  title="System Settings"
+                  description="Configure application preferences and monitoring options."
+                  nextPhase="System configuration module"
+                />
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <PlaceholderPage
+                  title="Page Not Found"
+                  description="The requested application page does not exist."
+                  nextPhase="Navigation"
+                />
+              }
+            />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
 }
-
-export default App
